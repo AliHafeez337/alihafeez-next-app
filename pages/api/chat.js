@@ -8,6 +8,8 @@ import {
 } from '@/lib/rag/retriever';
 import { buildSystemPrompt } from '@/lib/agent/systemPrompt';
 import { generateChatReply } from '@/lib/agent/llm';
+import { LOCKED_FACTS, UNSURE_REPLY } from '@/lib/agent/groundedFacts';
+import { verifyGroundedReply } from '@/lib/agent/verifyGrounding';
 
 const bodySchema = z.object({
   message: z.string(),
@@ -63,18 +65,38 @@ export default async function handler(req, res) {
     const contextBlock = formatContextForPrompt(chunks);
     const systemPrompt = buildSystemPrompt({ contextBlock, lowConfidence });
 
-    const reply = await generateChatReply({
+    const rawReply = await generateChatReply({
       systemPrompt,
       history,
       userMessage: message,
     });
+
+    const verified = verifyGroundedReply(rawReply, {
+      contextText: contextBlock,
+      lockedFacts: LOCKED_FACTS,
+    });
+
+    const reply = verified.ok ? verified.reply : verified.reply || UNSURE_REPLY;
+
+    if (!verified.ok) {
+      console.warn('chat grounding reject', {
+        reason: verified.reason,
+        badInstitutions: verified.badInstitutions,
+        badEmployers: verified.badEmployers,
+        banned: verified.banned,
+      });
+    }
 
     const sources = chunks.map((c) => ({
       file: c.meta?.file,
       section: c.meta?.section,
     }));
 
-    return res.status(200).json({ reply, sources, lowConfidence });
+    return res.status(200).json({
+      reply,
+      sources,
+      lowConfidence: lowConfidence || !verified.ok,
+    });
   } catch (err) {
     console.error('chat api error', err);
     return res.status(500).json({
