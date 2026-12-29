@@ -557,3 +557,17 @@ npm run build
 ---
 
 *Revision 2 applied. Say when to start Phase 1 implementation.*
+
+---
+
+## Findings (29 Dec 2026)
+
+Live chat on https://alihafeez.vercel.app returned HTTP 500 with `Something went wrong. Please try again in a moment.` A missing API key would have returned 503 instead, so production keys are present.
+
+The live failure is the old deployed code. It still calls retired Gemini and Groq model IDs, and the old Gemini SDK cannot start a chat from the website welcome message or send tool results with role `function`.
+
+A local fix in `lib/agent/llm.js` uses `gemini-3.5-flash-lite`, remaps retired env model names, and calls Gemini over REST. The same visitor question `can you build an ai chatbot for my website?` answered locally and still failed on production, because the fix is not deployed yet.
+
+Chosen models after testing: chat `gemini-3.5-flash-lite`. `gemini-1.5-flash`, `gemini-2.5-flash`, and `gemini-2.5-flash-lite` returned 404 for this key. Groq backup default is `openai/gpt-oss-20b` because `llama-3.1-8b-instant` was retired.
+
+The reply cleaner regex for `Me/` was case insensitive and rewrote `wa.me/` links. It now matches only the folder path `Me/`.
