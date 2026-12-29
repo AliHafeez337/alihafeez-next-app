@@ -571,3 +571,7 @@ A local fix in `lib/agent/llm.js` uses `gemini-3.5-flash-lite`, remaps retired e
 Chosen models after testing: chat `gemini-3.5-flash-lite`. `gemini-1.5-flash`, `gemini-2.5-flash`, and `gemini-2.5-flash-lite` returned 404 for this key. Groq backup default is `openai/gpt-oss-20b` because `llama-3.1-8b-instant` was retired.
 
 The reply cleaner regex for `Me/` was case insensitive and rewrote `wa.me/` links. It now matches only the folder path `Me/`.
+
+On 29 Dec 2026 the live chat answered `What is your current job?` by saying Hamah AI work is current. That comes from `data/knowledge-index.json`, generated on 28 May 2026. Indexed files still say Hamah HI-Creative and Hamah Tools are `2025–Present`, and the Detailed CV chunk still says Hamah `May 2025 - Present`. Retrieval for that question returned those old Hamah sections. The public Hamah letter ends the role on 31 Mar 2026, so the indexed dates are stale. The public chatbot still must not receive private current-role facts unless Ali asks.
+
+Public index update on 29 Dec 2026: Hamah dates now end in March 2026, PTA dates now end in August 2026, and a public current-job chunk says Hamah and PTA are not current. Current-job questions now pin that chunk first. Private current-role facts stay out of the public index.

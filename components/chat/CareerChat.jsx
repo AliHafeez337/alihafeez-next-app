@@ -10,6 +10,8 @@ export default function CareerChat({ className = '' }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const listRef = useRef(null);
+  const inputRef = useRef(null);
+  const refocusAfterReply = useRef(false);
 
   const scrollToBottom = useCallback(() => {
     if (listRef.current) {
@@ -21,6 +23,12 @@ export default function CareerChat({ className = '' }) {
     scrollToBottom();
   }, [messages, loading, scrollToBottom]);
 
+  useEffect(() => {
+    if (loading || !refocusAfterReply.current) return;
+    refocusAfterReply.current = false;
+    inputRef.current?.focus();
+  }, [loading]);
+
   const sendMessage = async (text) => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
@@ -30,6 +38,7 @@ export default function CareerChat({ className = '' }) {
     const history = messages.filter((m) => m.role !== 'system');
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    refocusAfterReply.current = true;
     setLoading(true);
 
     try {
@@ -95,6 +104,7 @@ export default function CareerChat({ className = '' }) {
 
       <form className={styles.form} onSubmit={onSubmit}>
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
